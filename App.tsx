@@ -7,7 +7,7 @@ import { Section, Role } from './types';
 import useStore, { mapCatalogToProducts } from './lib/store';
 import { useBarcodeScanner } from './hooks/useBarcodeScanner';
 import { bootstrapBattahTenant, isEmbeddedStorePath, resolveTenantBrandId, TenantBrandConfig } from './lib/tenantBootstrap';
-import { verifyTenantSession, fetchTenantErpState, getTenantSessionToken, hasPendingErpSync } from './lib/tenantErpSync';
+import { verifyTenantSession, fetchTenantErpState, getTenantSessionToken, hasPendingErpSync, getTenantApiBaseUrl } from './lib/tenantErpSync';
 import {
     requestNativeWebNotificationPermission,
     playNewOrderChime,
@@ -410,7 +410,7 @@ const App: React.FC = () => {
                     'Content-Type': 'application/json',
                     Authorization: `Bearer ${masterToken}`,
                 };
-                const res = await fetch('/api/tenant-auth?action=sso-master', {
+                const res = await fetch(`${getTenantApiBaseUrl()}/api/tenant-auth?action=sso-master`, {
                     method: 'POST',
                     credentials: 'include',
                     headers,
@@ -473,10 +473,7 @@ const App: React.FC = () => {
             checkRestrictions();
         } else {
             clearAdminListeners();
-            if (hadLoggedInRef.current) {
-                hadLoggedInRef.current = false;
-                setViewMode('store');
-            }
+            hadLoggedInRef.current = false;
             setAccessDenied(null);
         }
     }, [currentUser, initAdminListeners, clearAdminListeners, appData?.settings]);

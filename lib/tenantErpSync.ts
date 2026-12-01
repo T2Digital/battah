@@ -1,6 +1,10 @@
 export function getEzZelBaseUrl(): string {
   try {
-    if (typeof window !== 'undefined' && /^\/(?:shop|drop)(?:\/|$)/i.test(window.location.pathname || '')) {
+    if (
+      typeof window !== 'undefined' &&
+      ['t2os.app', 'www.t2os.app', 'localhost', '127.0.0.1'].includes(window.location.hostname) &&
+      /^\/(?:shop|drop)(?:\/|$)/i.test(window.location.pathname || '')
+    ) {
       return window.location.origin;
     }
     // @ts-ignore
@@ -8,6 +12,19 @@ export function getEzZelBaseUrl(): string {
     if (envUrl) return String(envUrl).replace(/\/$/, '');
   } catch {}
   return 'https://t2os.app';
+}
+
+export function getTenantApiBaseUrl(): string {
+  try {
+    if (typeof window !== 'undefined') {
+      const host = String(window.location.hostname || '').toLowerCase();
+      const path = String(window.location.pathname || '');
+      if (host === 'store.t2os.app' || /^\/s(?:\/|$)/i.test(path)) {
+        return getEzZelBaseUrl();
+      }
+    }
+  } catch {}
+  return '';
 }
 
 export function getTenantSessionToken(brandSlug: string): string | null {
@@ -48,7 +65,7 @@ export async function loginTenantAdmin(
   password: string
 ): Promise<{ ok: boolean; token?: string; user?: any; error?: string }> {
   try {
-    const res = await fetch('/api/tenant-auth', {
+    const res = await fetch(`${getTenantApiBaseUrl()}/api/tenant-auth`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -75,7 +92,7 @@ export async function verifyTenantSession(
   if (!token) return { valid: false, unauthorized: true };
   try {
     const res = await fetch(
-      `/api/tenant-auth?action=verify&brandSlug=${encodeURIComponent(brandSlug)}`,
+      `${getTenantApiBaseUrl()}/api/tenant-auth?action=verify&brandSlug=${encodeURIComponent(brandSlug)}`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
     if (res.status === 401 || res.status === 403) {
@@ -101,7 +118,7 @@ export async function fetchTenantErpState(
   try {
     const headers: Record<string, string> = {};
     if (token) headers.Authorization = `Bearer ${token}`;
-    const res = await fetch(`/api/tenant-erp?slug=${encodeURIComponent(brandSlug)}`, { headers });
+    const res = await fetch(`${getTenantApiBaseUrl()}/api/tenant-erp?slug=${encodeURIComponent(brandSlug)}`, { headers });
     if (!res.ok) return null;
     const data = await res.json().catch(() => ({}));
     return data?.ok && data?.state ? data.state : null;
@@ -120,7 +137,7 @@ export async function pushTenantErpState(
   delete cleanPayload.toasts;
   if (Object.keys(cleanPayload).length === 0) return true;
   try {
-    const res = await fetch(`/api/tenant-erp?slug=${encodeURIComponent(brandSlug)}`, {
+    const res = await fetch(`${getTenantApiBaseUrl()}/api/tenant-erp?slug=${encodeURIComponent(brandSlug)}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -222,7 +239,7 @@ export async function createTenantPublicOrder(
 ): Promise<{ ok: boolean; order?: any; notification?: any; error?: string }> {
   try {
     const res = await fetch(
-      `/api/tenant-erp?slug=${encodeURIComponent(brandSlug)}&action=create-order`,
+      `${getTenantApiBaseUrl()}/api/tenant-erp?slug=${encodeURIComponent(brandSlug)}&action=create-order`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -245,7 +262,7 @@ export async function fetchTenantOrdersByPhone(
 ): Promise<{ ok: boolean; orders?: any[]; error?: string }> {
   try {
     const res = await fetch(
-      `/api/tenant-erp?slug=${encodeURIComponent(brandSlug)}&action=my-orders&phone=${encodeURIComponent(phone)}`
+      `${getTenantApiBaseUrl()}/api/tenant-erp?slug=${encodeURIComponent(brandSlug)}&action=my-orders&phone=${encodeURIComponent(phone)}`
     );
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data?.ok) {
@@ -265,7 +282,7 @@ export async function changeTenantAdminPassword(
   const token = getTenantSessionToken(brandSlug);
   if (!token) return { ok: false, error: 'يجب تسجيل الدخول أولاً' };
   try {
-    const res = await fetch('/api/tenant-auth', {
+    const res = await fetch(`${getTenantApiBaseUrl()}/api/tenant-auth`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

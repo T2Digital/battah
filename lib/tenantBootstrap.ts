@@ -192,8 +192,12 @@ export async function consumeBattahSsoToken(brandId: string): Promise<{ ok: bool
   if (!ssoToken) return { ok: false };
 
   try {
+    const apiBase =
+      window.location.hostname === 'store.t2os.app' || /^\/s(?:\/|$)/i.test(window.location.pathname || '')
+        ? 'https://t2os.app'
+        : '';
     const res = await fetch(
-      `/api/tenant-auth?action=verify&brandSlug=${encodeURIComponent(brandId)}`,
+      `${apiBase}/api/tenant-auth?action=verify&brandSlug=${encodeURIComponent(brandId)}`,
       { headers: { Authorization: `Bearer ${ssoToken}` } }
     );
     const data = await res.json().catch(() => ({}));
@@ -216,7 +220,7 @@ export async function consumeBattahSsoToken(brandId: string): Promise<{ ok: bool
 
 export function isEmbeddedStorePath(): boolean {
   if (typeof window === 'undefined') return false;
-  return /^\/(?:shop|drop)(?:\/|$)/i.test(window.location.pathname || '');
+  return /^\/(?:shop|drop|s)(?:\/|$)/i.test(window.location.pathname || '');
 }
 
 export function resolveTenantBrandId(): string | null {
@@ -316,7 +320,10 @@ export async function bootstrapBattahTenant(): Promise<TenantBrandConfig | null>
 
   // @ts-ignore
   const configuredBase = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_EZZEL_API_URL) || '';
-  const baseUrl = isEmbedded ? window.location.origin : (configuredBase || 'https://t2os.app');
+  const isSameHostAsCore =
+    typeof window !== 'undefined' &&
+    ['t2os.app', 'www.t2os.app', 'localhost', '127.0.0.1'].includes(window.location.hostname);
+  const baseUrl = isEmbedded && isSameHostAsCore ? window.location.origin : (configuredBase || 'https://t2os.app');
   const apiBase = String(baseUrl).replace(/\/$/, '');
 
   const liveSyncPromise = (async (): Promise<TenantBrandConfig | null> => {

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import useStore from '../lib/store';
 import { getStoreBranding, DEFAULT_STORE_LOGO_SVG } from '../lib/appConfig';
 import { resolveTenantBrandId } from '../lib/tenantBootstrap';
+import { getTenantApiBaseUrl } from '../lib/tenantErpSync';
 
 interface LoginModalProps {
     setViewMode?: (mode: 'store' | 'admin') => void;
@@ -31,7 +32,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ setViewMode }) => {
             const masterToken = localStorage.getItem('t2os_admin_token');
             const headers: Record<string, string> = { 'Content-Type': 'application/json' };
             if (masterToken) headers.Authorization = `Bearer ${masterToken}`;
-            const res = await fetch('/api/tenant-auth?action=sso-master', {
+            const res = await fetch(`${getTenantApiBaseUrl()}/api/tenant-auth?action=sso-master`, {
                 method: 'POST',
                 credentials: 'include',
                 headers,
