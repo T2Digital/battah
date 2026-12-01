@@ -220,7 +220,7 @@ export async function consumeBattahSsoToken(brandId: string): Promise<{ ok: bool
 
 export function isEmbeddedStorePath(): boolean {
   if (typeof window === 'undefined') return false;
-  return /^\/(?:shop|drop|s)(?:\/|$)/i.test(window.location.pathname || '');
+  return /^\/(?:shop|drop)(?:\/|$)/i.test(window.location.pathname || '');
 }
 
 export function resolveTenantBrandId(): string | null {
