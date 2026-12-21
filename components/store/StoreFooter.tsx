@@ -19,7 +19,9 @@ const StoreFooter: React.FC<StoreFooterProps> = ({ setViewMode }) => {
     const allCategoriesCount = getMainCategories(appCustomization, products).length;
     const displayAddress = branding.address || 'جمهورية مصر العربية';
     const displayPhone = branding.contactPhone;
-    const displayEmail = branding.contactEmail;
+    const rawEmail = String(branding.contactEmail || '').trim();
+    // Never expose internal admin login email (owner@slug.t2.app) in the public storefront footer
+    const displayEmail = /^owner@.*\.(t2|t2os)\.app$/i.test(rawEmail) ? '' : rawEmail;
     const displayName = branding.companyName;
     const displayLogo = branding.logoUrl || (!resolveTenantBrandId() ? 'https://i.ibb.co/3yL3ZXm5/aa2f6315c6fc.jpg' : DEFAULT_STORE_LOGO_SVG);
     const whatsappHref = branding.whatsappFormatted

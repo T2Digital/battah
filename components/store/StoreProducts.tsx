@@ -496,6 +496,16 @@ const StoreProducts: React.FC<StoreProductsProps> = ({
                                     onQuickShare={onQuickShare}
                                 />
                             ))
+                        ) : catalogPool.length === 0 && !filters.search && filters.category === 'all' ? (
+                            <div className="col-span-full flex flex-col items-center justify-center text-center py-16 sm:py-24 px-4 bg-white dark:bg-[#0d1323] rounded-3xl border border-slate-200/75 dark:border-white/[0.07]">
+                                <div className="w-12 h-12 rounded-full border-4 border-primary/25 border-t-primary animate-spin mb-5" />
+                                <h4 className="font-black text-lg sm:text-xl text-slate-900 dark:text-white mb-2">
+                                    جاري تجهيز منتجات المتجر...
+                                </h4>
+                                <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md">
+                                    يتم الآن إنشاء وتنسيق كتالوج المنتجات والأقسام تلقائياً — حدّث الصفحة خلال ثوانٍ وستظهر جميع المنتجات جاهزة.
+                                </p>
+                            </div>
                         ) : (
                             <div className="col-span-full flex flex-col items-center justify-center text-center py-14 sm:py-20 px-4 bg-white dark:bg-[#0d1323] rounded-3xl border border-slate-200/75 dark:border-white/[0.07]">
                                 <div className="w-20 h-20 bg-slate-100 dark:bg-white/[0.06] rounded-full flex items-center justify-center mb-5">
