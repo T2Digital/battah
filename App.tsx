@@ -746,7 +746,12 @@ const App: React.FC = () => {
     // --- Admin View Logic ---
     if (!currentUser) {
         return (
-            <Suspense fallback={<div className="flex justify-center items-center min-h-screen font-cairo">جاري تحميل بوابة الدخول...</div>}>
+            <Suspense fallback={
+                <div className="min-h-screen bg-[#070b14] flex flex-col items-center justify-center gap-3 font-cairo" dir="rtl">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400/20 to-cyan-400/20 border border-amber-300/30 animate-pulse" />
+                    <span className="text-xs font-extrabold text-amber-200/90 tracking-wide">جاري فتح بوابة الإدارة المؤمّنة...</span>
+                </div>
+            }>
                 <LoginModal setViewMode={setViewMode} />
                 <NotificationPrompt />
             </Suspense>
@@ -754,7 +759,22 @@ const App: React.FC = () => {
     }
 
     if (isLoading || !isInitialized || !appData) {
-        return <div className="flex justify-center items-center min-h-screen">جاري تحميل النظام...</div>;
+        return (
+            <div className="min-h-screen bg-slate-50 dark:bg-[#070b14] p-6 space-y-6 font-cairo" dir="rtl">
+                <div className="h-16 rounded-2xl bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.07] px-6 flex items-center justify-between animate-pulse">
+                    <div className="w-40 h-4 rounded-full bg-slate-200 dark:bg-white/10" />
+                    <div className="w-28 h-8 rounded-xl bg-slate-200 dark:bg-white/10" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {[0, 1, 2, 3].map(i => (
+                        <div key={i} className="h-28 rounded-2xl bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.07] p-5 space-y-3 animate-pulse">
+                            <div className="w-24 h-3 rounded-full bg-slate-200 dark:bg-white/10" />
+                            <div className="w-32 h-6 rounded-full bg-slate-200 dark:bg-white/15" />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
     }
 
     return (

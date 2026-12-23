@@ -497,15 +497,15 @@ const StoreProducts: React.FC<StoreProductsProps> = ({
                                 />
                             ))
                         ) : catalogPool.length === 0 && !filters.search && filters.category === 'all' ? (
-                            <div className="col-span-full flex flex-col items-center justify-center text-center py-16 sm:py-24 px-4 bg-white dark:bg-[#0d1323] rounded-3xl border border-slate-200/75 dark:border-white/[0.07]">
-                                <div className="w-12 h-12 rounded-full border-4 border-primary/25 border-t-primary animate-spin mb-5" />
-                                <h4 className="font-black text-lg sm:text-xl text-slate-900 dark:text-white mb-2">
-                                    جاري تجهيز منتجات المتجر...
-                                </h4>
-                                <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md">
-                                    يتم الآن إنشاء وتنسيق كتالوج المنتجات والأقسام تلقائياً — حدّث الصفحة خلال ثوانٍ وستظهر جميع المنتجات جاهزة.
-                                </p>
-                            </div>
+                            <>
+                                <div className="col-span-full flex items-center justify-center mb-2">
+                                    <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-extrabold">
+                                        <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
+                                        <span>جاري مزامنة التشكيلة والأقسام...</span>
+                                    </div>
+                                </div>
+                                {Array.from({ length: 8 }).map((_, index) => <SkeletonCard key={`init-sk-${index}`} />)}
+                            </>
                         ) : (
                             <div className="col-span-full flex flex-col items-center justify-center text-center py-14 sm:py-20 px-4 bg-white dark:bg-[#0d1323] rounded-3xl border border-slate-200/75 dark:border-white/[0.07]">
                                 <div className="w-20 h-20 bg-slate-100 dark:bg-white/[0.06] rounded-full flex items-center justify-center mb-5">
